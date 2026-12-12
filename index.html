@@ -170,11 +170,14 @@
   const HER_NAME = "Natalia";
   const HIS_NAME = "Franco";
   const PHONE    = "56976709816";   // tu WhatsApp: 569 + 8 dígitos, sin + ni espacios
-  const VIDEO_ID = "8d_CMKLmbP4"; // el código del video de YouTube (lo que va después de v= en el link)
+  const VIDEO_ID = "v0ckuv1xBm0"; // el código del video de YouTube (lo que va después de v= en el link)
+  const AUDIO_FILE = "";          // opcional: nombre de un mp3 subido al repo (ej: "musica.mp3"). Si lo llenas, se usa en vez de YouTube
   // =============================
 
   /* música: los navegadores no dejan sonar solo, así que arranca con el botón Abrir */
-  const hasVideo = VIDEO_ID && VIDEO_ID.indexOf("PEGA") !== 0;
+  const hasAudio = !!AUDIO_FILE;
+  const hasVideo = !hasAudio && VIDEO_ID && VIDEO_ID.indexOf("PEGA") !== 0;
+  let audio = null;
   let player = null;
   const musicBtn = document.getElementById("music");
   let frame = null;
@@ -184,6 +187,13 @@
   }
   document.getElementById("open").addEventListener("click", function () {
     document.getElementById("cover").classList.add("gone");
+    if (hasAudio && !audio) {
+      audio = new Audio(AUDIO_FILE);
+      audio.loop = true;
+      audio.play().then(function () { musicBtn.classList.add("on"); })
+        .catch(function () { musicBtn.classList.add("on", "paused"); });
+      return;
+    }
     if (!hasVideo || frame) return;
     // el iframe se crea dentro del toque: así el navegador sí deja sonar la música
     frame = document.createElement("iframe");
@@ -198,6 +208,11 @@
     musicBtn.classList.add("on");
   });
   musicBtn.addEventListener("click", function () {
+    if (audio) {
+      if (audio.paused) { audio.play(); musicBtn.classList.remove("paused"); }
+      else { audio.pause(); musicBtn.classList.add("paused"); }
+      return;
+    }
     const paused = musicBtn.classList.toggle("paused");
     yt(paused ? "pauseVideo" : "playVideo");
   });
