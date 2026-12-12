@@ -110,6 +110,7 @@
   .cover h1 { margin-bottom: .75rem; }
   .cover p { color: var(--muted); margin: 0 0 2rem; font-size: 1.15rem; }
   .cover .yes { padding: .95rem 2.2rem; }
+  .cover .hint { margin: 1rem 0 0; font-size: .95rem; }
 
   #yt { position: fixed; left: 0; bottom: 0; width: 200px; height: 200px; opacity: .01; pointer-events: none; z-index: -1; overflow: hidden; }
   #yt iframe { display: block; }
@@ -131,9 +132,10 @@
 </head>
 <body>
 <div class="cover" id="cover">
-  <h1><span id="her2"></span>, tengo algo para ti</h1>
-  <p>Ponle volumen, jaja</p>
+  <h1>Hola <span id="her2"></span>!!</h1>
+  <p>Espero que estés súper bien, te hice algo un poquito random, espero que te guste y no te asuste jajajaja</p>
   <button class="yes" id="open" type="button">Abrir</button>
+  <p class="hint">(ponle volumen porfis)</p>
 </div>
 
 <div id="yt" aria-hidden="true"></div>
@@ -143,9 +145,9 @@
 </button>
 
 <main>
-  <h1>Hola <span id="her"></span>!!</h1>
-  <p class="intro">Me gustaría invitarte a salir y se me ocurrió hacerlo así, jaja.</p>
-  <p class="intro soft">Como sé que no tienes mucho tiempo por tu pega, te propongo algunos panoramas: tú eliges el que quieras y el día que te acomode, si quieres!! Me gustaría conocerte.</p>
+  <h1>Hola <span id="her"></span>!</h1>
+  <p class="intro">Me gustaría invitarte a salir y se me ocurrió hacerlo así jaja</p>
+  <p class="intro soft">Como sé que no tienes mucho tiempo por tu pega, te propongo algunos panoramas: tú eliges el que quieras y el día que te acomode, así coordinamos. Me gustaría conocerte :)</p>
 
   <h2>¿Cuál te tinca?</h2>
   <fieldset class="plans" id="plans">
@@ -159,7 +161,7 @@
 
   <div class="actions">
     <button class="yes" id="yes" type="button" disabled>Me tinca</button>
-    <button class="no" id="no" type="button">Otro día, tal vez</button>
+    <button class="no" id="no" type="button">Tal vez otro día</button>
   </div>
   <p id="msg" role="status" aria-live="polite"></p>
 
@@ -175,17 +177,53 @@
   const AUDIO_FILE = "";          // opcional: nombre de un mp3 subido al repo (ej: "musica.mp3"). Si lo llenas, se usa en vez de YouTube
   // =============================
 
-  /* música: los navegadores no dejan sonar solo, así que arranca con el botón Abrir */
+  /* música: se prepara al cargar y arranca con el toque en "Abrir" */
   const hasAudio = !!AUDIO_FILE;
   const hasVideo = !hasAudio && VIDEO_ID && VIDEO_ID.indexOf("PEGA") !== 0;
-  let audio = null;
-  let player = null;
   const musicBtn = document.getElementById("music");
-  let frame = null;
-  function yt(cmd) {
+  let audio = null, frame = null, loaded = false, wantPlay = false, ytState = -1, retry = null;
+
+  function cmd(name) {
     if (frame && frame.contentWindow)
-      frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: cmd, args: [] }), "*");
+      frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: name, args: [] }), "*");
   }
+  function setPaused(p) { musicBtn.classList.toggle("paused", p); }
+  function tryPlay() {
+    cmd("playVideo");
+    clearInterval(retry);
+    let n = 0;
+    retry = setInterval(function () {
+      if (ytState === 1 || ++n > 12) { clearInterval(retry); return; }
+      cmd("playVideo");
+    }, 700);
+  }
+
+  if (hasVideo) {
+    frame = document.createElement("iframe");
+    frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
+      "?playsinline=1&controls=0&rel=0&loop=1&playlist=" + VIDEO_ID + "&enablejsapi=1";
+    frame.allow = "autoplay; encrypted-media";
+    frame.title = "Música";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.width = "200"; frame.height = "200";
+    frame.style.border = "0";
+    frame.addEventListener("load", function () {
+      loaded = true;
+      frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+      if (wantPlay) tryPlay();
+    });
+    document.getElementById("yt").appendChild(frame);
+
+    window.addEventListener("message", function (ev) {
+      if (!/youtube\.com$/.test(new URL(ev.origin).hostname)) return;
+      let d; try { d = JSON.parse(ev.data); } catch (x) { return; }
+      let st = null;
+      if (d.event === "onStateChange" && typeof d.info === "number") st = d.info;
+      if (d.event === "infoDelivery" && d.info && typeof d.info.playerState === "number") st = d.info.playerState;
+      if (st !== null) { ytState = st; setPaused(!(st === 1 || st === 3)); }
+    });
+  }
+
   document.getElementById("open").addEventListener("click", function () {
     document.getElementById("cover").classList.add("gone");
     if (hasAudio && !audio) {
@@ -195,27 +233,20 @@
         .catch(function () { musicBtn.classList.add("on", "paused"); });
       return;
     }
-    if (!hasVideo || frame) return;
-    // el iframe se crea dentro del toque: así el navegador sí deja sonar la música
-    frame = document.createElement("iframe");
-    frame.src = "https://www.youtube.com/embed/" + VIDEO_ID +
-      "?autoplay=1&playsinline=1&controls=0&rel=0&loop=1&playlist=" + VIDEO_ID + "&enablejsapi=1";
-    frame.allow = "autoplay; encrypted-media";
-    frame.title = "Música";
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.width = "200"; frame.height = "200";
-    frame.style.border = "0";
-    document.getElementById("yt").appendChild(frame);
+    if (!hasVideo) return;
     musicBtn.classList.add("on");
+    wantPlay = true;
+    if (loaded) tryPlay();
   });
+
   musicBtn.addEventListener("click", function () {
     if (audio) {
-      if (audio.paused) { audio.play(); musicBtn.classList.remove("paused"); }
-      else { audio.pause(); musicBtn.classList.add("paused"); }
+      if (audio.paused) { audio.play(); setPaused(false); }
+      else { audio.pause(); setPaused(true); }
       return;
     }
-    const paused = musicBtn.classList.toggle("paused");
-    yt(paused ? "pauseVideo" : "playVideo");
+    if (ytState === 1 || ytState === 3) { cmd("pauseVideo"); setPaused(true); }
+    else { cmd("playVideo"); setPaused(false); }
   });
 
   const PLANS = [
@@ -226,7 +257,7 @@
       desc: "Vamos por un heladito y recorremos la feria navideña y Talca, ya que te gusta tanto jaja",
       text: "la caminata y el helado" },
     { id: "patin", title: "Cena deportiva",
-      desc: "Si te tinca conocer el patinaje, te invito a una clase desde cero (sin caídas, 100% real, no fake jaja). Después, una cena en la tarde-noche.",
+      desc: "Si te tinca conocer el patinaje, te invito a una clase desde cero (sin caídas 100% real no fake). Después, una cena en la tarde-noche.",
       text: "la cena deportiva (clase de patinaje y cena)" }
   ];
   const WHENS = ["Este fin de semana", "La próxima semana", "Tú dime el día"];
