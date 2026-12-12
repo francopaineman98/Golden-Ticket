@@ -111,7 +111,8 @@
   .cover p { color: var(--muted); margin: 0 0 2rem; font-size: 1.15rem; }
   .cover .yes { padding: .95rem 2.2rem; }
 
-  #yt { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; pointer-events: none; }
+  #yt { position: fixed; left: 0; bottom: 0; width: 200px; height: 200px; opacity: .01; pointer-events: none; z-index: -1; overflow: hidden; }
+  #yt iframe { display: block; }
   .music {
     position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
     width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0;
@@ -170,7 +171,7 @@
   const HER_NAME = "Natalia";
   const HIS_NAME = "Franco";
   const PHONE    = "56976709816";   // tu WhatsApp: 569 + 8 dígitos, sin + ni espacios
-  const VIDEO_ID = "v0ckuv1xBm0"; // el código del video de YouTube (lo que va después de v= en el link)
+  const VIDEO_ID = "h6rqoCud8RM"; // el código del video de YouTube (lo que va después de v= en el link)
   const AUDIO_FILE = "";          // opcional: nombre de un mp3 subido al repo (ej: "musica.mp3"). Si lo llenas, se usa en vez de YouTube
   // =============================
 
