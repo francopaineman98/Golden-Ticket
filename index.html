@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7">
+<title>Hola Natalia</title>
+<style>
+  :root {
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --ink: #1D1D1F;
+    --muted: #6E6E73;
+    --line: #D2D2D7;
+    --blue: #0071E3;
+    --blue-hover: #0077ED;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  main { max-width: 36rem; margin: 0 auto; padding: 4rem 1.25rem 4rem; }
+
+  h1 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: clamp(2.4rem, 11vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    margin: 0 0 1.25rem;
+  }
+  .intro { font-size: 1.2rem; line-height: 1.45; color: var(--ink); margin: 0 0 .9rem; letter-spacing: -0.01em; }
+  .intro.soft { color: var(--muted); }
+
+  h2 { font-size: 1.3rem; letter-spacing: -0.015em; font-weight: 600; margin: 2.75rem 0 .9rem; }
+
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { position: absolute; left: -9999px; }
+
+  .plans { display: grid; gap: .75rem; }
+  .opt { position: relative; }
+  .opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .plans label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem 1rem;
+    align-items: start;
+    background: var(--card);
+    border-radius: 1.1rem;
+    padding: 1.15rem 1.25rem;
+    box-shadow: inset 0 0 0 1px transparent, 0 1px 2px rgba(0,0,0,.04);
+    transition: box-shadow .2s;
+  }
+  .plans b { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+  .plans small { grid-column: 1; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+  .tick {
+    grid-column: 2; grid-row: 1;
+    width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    border: 1.5px solid var(--line);
+    display: grid; place-items: center;
+    transition: background .2s, border-color .2s;
+  }
+  .tick svg { width: .8rem; height: .8rem; opacity: 0; transition: opacity .15s; }
+  .opt input:checked + label { box-shadow: inset 0 0 0 2px var(--blue), 0 1px 2px rgba(0,0,0,.04); }
+  .opt input:checked + label .tick { background: var(--blue); border-color: var(--blue); }
+  .opt input:checked + label .tick svg { opacity: 1; }
+  .opt input:focus-visible + label { outline: 3px solid rgba(0,113,227,.45); outline-offset: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips label {
+    display: block; background: var(--card); border-radius: 999px;
+    padding: .6rem 1.1rem; font-size: 1rem;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background .2s, color .2s, box-shadow .2s;
+  }
+  .chips .opt input:checked + label { background: var(--blue); color: #fff; box-shadow: none; }
+
+  .actions { margin-top: 2.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; }
+  button { font: inherit; cursor: pointer; }
+  .yes {
+    background: var(--blue); color: #fff; border: 0; border-radius: 999px;
+    padding: .85rem 1.6rem; font-weight: 600; font-size: 1.0625rem;
+    transition: background .2s, transform .1s;
+  }
+  .yes:hover:not(:disabled) { background: var(--blue-hover); }
+  .yes:active:not(:disabled) { transform: scale(.98); }
+  .yes:disabled { background: #B5B5BA; cursor: not-allowed; }
+  .no { background: none; border: 0; padding: .25rem 0; color: var(--blue); font-size: 1rem; }
+  .no:hover { text-decoration: underline; }
+  button:focus-visible { outline: 3px solid rgba(0,113,227,.45); outline-offset: 3px; border-radius: 999px; }
+
+  #msg { margin: 1.5rem 0 0; font-size: 1.1rem; min-height: 1.6rem; }
+  .sign { margin-top: 3rem; color: var(--muted); }
+
+  .cover {
+    position: fixed; inset: 0; z-index: 10; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  .cover.gone { opacity: 0; visibility: hidden; }
+  .cover h1 { margin-bottom: .75rem; }
+  .cover p { color: var(--muted); margin: 0 0 2rem; font-size: 1.15rem; }
+  .cover .yes { padding: .95rem 2.2rem; }
+
+  #yt { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; pointer-events: none; }
+  .music {
+    position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+    width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0;
+    background: var(--card); color: var(--ink);
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    display: none; place-items: center;
+  }
+  .music.on { display: grid; }
+  .music svg { width: 1.3rem; height: 1.3rem; }
+  .music .off { display: none; }
+  .music.paused .on-icon { display: none; }
+  .music.paused .off { display: block; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="cover" id="cover">
+  <h1><span id="her2"></span>, tengo algo para ti</h1>
+  <p>Ponle volumen, jaja</p>
+  <button class="yes" id="open" type="button">Abrir</button>
+</div>
+
+<div id="yt" aria-hidden="true"></div>
+<button class="music" id="music" type="button" aria-label="Pausar o reproducir la música">
+  <svg class="on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+</button>
+
+<main>
+  <h1>Hola <span id="her"></span>!!</h1>
+  <p class="intro">Me gustaría invitarte a salir y se me ocurrió hacerlo así, jaja.</p>
+  <p class="intro soft">Como sé que no tienes mucho tiempo por tu pega, te propongo algunos panoramas: tú eliges el que quieras y el día que te acomode, si quieres!! Me gustaría conocerte.</p>
+
+  <h2>¿Cuál te tinca?</h2>
+  <fieldset class="plans" id="plans">
+    <legend>Panorama</legend>
+  </fieldset>
+
+  <h2>¿Qué día te acomoda?</h2>
+  <fieldset class="chips" id="whens">
+    <legend>Día</legend>
+  </fieldset>
+
+  <div class="actions">
+    <button class="yes" id="yes" type="button" disabled>Me tinca</button>
+    <button class="no" id="no" type="button">Otro día, tal vez</button>
+  </div>
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <p class="sign">Franco</p>
+</main>
+
+<script>
+  // ====== EDITA SOLO ESTO ======
+  const HER_NAME = "Natalia";
+  const HIS_NAME = "Franco";
+  const PHONE    = "569XXXXXXXX";   // tu WhatsApp: 569 + 8 dígitos, sin + ni espacios
+  const VIDEO_ID = "sruVq3ZrmPc"; // el código del video de YouTube (lo que va después de v= en el link)
+  // =============================
+
+  /* música: los navegadores no dejan sonar solo, así que arranca con el botón Abrir */
+  const hasVideo = VIDEO_ID && VIDEO_ID.indexOf("PEGA") !== 0;
+  let player = null;
+  const musicBtn = document.getElementById("music");
+  let ready = false, wantPlay = false;
+  if (hasVideo) {
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player("yt", {
+        height: "200", width: "200", videoId: VIDEO_ID,
+        playerVars: { playsinline: 1, controls: 0, rel: 0, modestbranding: 1, origin: location.origin },
+        events: {
+          onReady: function () { ready = true; if (wantPlay) player.playVideo(); },
+          onStateChange: function (e) { musicBtn.classList.toggle("paused", e.data !== 1); },
+          onError: function (e) { console.warn("YouTube error", e.data); musicBtn.classList.remove("on"); }
+        }
+      });
+    };
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  }
+  document.getElementById("open").addEventListener("click", function () {
+    document.getElementById("cover").classList.add("gone");
+    if (hasVideo) {
+      musicBtn.classList.add("on");
+      wantPlay = true;
+      if (ready) player.playVideo();
+    }
+  });
+  musicBtn.addEventListener("click", function () {
+    if (!player || !player.getPlayerState) return;
+    if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo();
+  });
+
+  const PLANS = [
+    { id: "cafe",  title: "Cafetería de especialidad",
+      desc: "Un lugar tranquilo para conversar con calma y probar cafecitos y pasteles!!",
+      text: "la cafetería de especialidad" },
+    { id: "helado", title: "Caminata y helado",
+      desc: "Vamos por un heladito y recorremos la feria navideña y Talca, ya que te gusta tanto jaja",
+      text: "la caminata y el helado" },
+    { id: "patin", title: "Cena deportiva",
+      desc: "Si te tinca conocer el patinaje, te invito a una clase desde cero (sin caídas, 100% real, no fake jaja). Después, una cena en la tarde-noche.",
+      text: "la cena deportiva (clase de patinaje y cena)" }
+  ];
+  const WHENS = ["Este fin de semana", "La próxima semana", "Tú dime el día"];
+
+  const $ = id => document.getElementById(id);
+  const check = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg>';
+  const state = { plan: null, when: null };
+  $("her").textContent = HER_NAME;
+  $("her2").textContent = HER_NAME;
+
+  PLANS.forEach(p => {
+    const w = document.createElement("div"); w.className = "opt";
+    w.innerHTML = '<input type="radio" name="plan" id="p-' + p.id + '" value="' + p.id + '">' +
+      '<label for="p-' + p.id + '"><b>' + p.title + '</b><span class="tick">' + check + '</span><small>' + p.desc + '</small></label>';
+    $("plans").appendChild(w);
+  });
+  WHENS.forEach((t, i) => {
+    const w = document.createElement("div"); w.className = "opt";
+    w.innerHTML = '<input type="radio" name="when" id="w-' + i + '" value="' + t + '"><label for="w-' + i + '">' + t + '</label>';
+    $("whens").appendChild(w);
+  });
+
+  document.addEventListener("change", e => {
+    if (e.target.name === "plan") state.plan = PLANS.find(p => p.id === e.target.value);
+    if (e.target.name === "when") state.when = e.target.value;
+    $("yes").disabled = !state.plan;
+    $("msg").textContent = "";
+  });
+
+  $("yes").addEventListener("click", () => {
+    let m = "Hola " + HIS_NAME + "!! Me tinca " + state.plan.text;
+    m += state.when ? ", " + state.when.toLowerCase() + "." : ". Te cuento qué día me acomoda.";
+    $("msg").textContent = "Genial!! Se abre WhatsApp para avisarme.";
+    window.open("https://wa.me/" + PHONE + "?text=" + encodeURIComponent(m), "_blank", "noopener");
+  });
+
+  $("no").addEventListener("click", () => {
+    $("msg").textContent = "Todo bien!! Igual fue entretenido armarlo jaja. Un abrazo.";
+  });
+</script>
+</body>
+</html>
