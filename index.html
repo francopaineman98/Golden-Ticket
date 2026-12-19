@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
-<title>Hola Natalia</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<title>¡Felicidades Natalia!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%AB%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #F5F5F7;
@@ -103,15 +103,53 @@
 
   .cover {
     position: fixed; inset: 0; z-index: 10; background: var(--bg);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 2rem;
+    display: flex; overflow-y: auto; padding: 1.5rem;
     transition: opacity .6s ease, visibility .6s ease;
   }
   .cover.gone { opacity: 0; visibility: hidden; }
-  .cover h1 { margin-bottom: .75rem; }
-  .cover p { color: var(--muted); margin: 0 0 2rem; font-size: 1.15rem; }
-  .cover .yes { padding: .95rem 2.2rem; }
-  .cover .hint { margin: 1rem 0 0; font-size: .95rem; }
+  .cover-inner {
+    margin: auto; width: 100%; max-width: 26rem; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .cover h1 { font-size: clamp(2rem, 9vw, 2.9rem); margin-bottom: .5rem; }
+  .cover p.win { color: var(--muted); margin: 0 0 2rem; font-size: 1.2rem; }
+  .cover .yes { padding: .95rem 2.4rem; margin-top: 2.25rem; }
+  .cover .hint { margin: 1rem 0 0; font-size: .95rem; color: var(--muted); }
+
+  .ticket {
+    position: relative; display: grid; grid-template-columns: 1fr 4.2rem;
+    width: min(100%, 22rem); min-height: 9.5rem; text-align: left;
+    border-radius: 1rem; overflow: hidden; color: #4F3300;
+    background:
+      linear-gradient(115deg, #F7DD7A 0%, #E2B03A 30%, #FBEBA6 52%, #D6A01C 78%, #EFCB63 100%);
+    box-shadow: 0 18px 40px rgba(176,126,16,.32), 0 2px 6px rgba(120,80,0,.25), inset 0 0 0 1.5px rgba(255,255,255,.55);
+    transform: rotate(-3deg);
+    animation: bob 5s ease-in-out infinite;
+  }
+  .ticket::before, .ticket::after {
+    content: ""; position: absolute; top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -.75rem;
+    background: var(--bg); border-radius: 50%;
+  }
+  .ticket::before { left: -.75rem; }
+  .ticket::after { right: -.75rem; }
+  .t-main { padding: 1rem 1rem 1rem 1.4rem; display: flex; flex-direction: column; gap: .2rem; }
+  .t-title { font-size: 1.3rem; font-weight: 800; letter-spacing: .1em; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+  .t-for { font-size: 1rem; font-weight: 600; margin-top: .35rem; }
+  .t-line { font-size: .92rem; line-height: 1.35; }
+  .t-small { font-size: .85rem; opacity: .8; margin-top: .5rem; }
+  .t-stub {
+    border-left: 2px dashed rgba(79,51,0,.45);
+    display: grid; place-items: center;
+  }
+  .t-stub span { font-size: 1.6rem; opacity: .75; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+  .shine {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.65) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: sweep 3.8s ease-in-out infinite;
+  }
+  @keyframes sweep { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+  @keyframes bob { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-6px); } }
 
   #yt { position: fixed; left: 0; bottom: 0; width: 200px; height: 200px; opacity: .01; pointer-events: none; z-index: -1; overflow: hidden; }
   #yt iframe { display: block; }
@@ -128,15 +166,28 @@
   .music.paused .on-icon { display: none; }
   .music.paused .off { display: block; }
 
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .ticket, .shine { animation: none; } }
 </style>
 </head>
 <body>
 <div class="cover" id="cover">
-  <h1>Hola <span id="her2"></span>!!</h1>
-  <p>Espero que estés súper bien, te hice algo un poquito random, espero que te guste y no te asuste jajajaja</p>
-  <button class="yes" id="open" type="button">Abrir</button>
-  <p class="hint">(ponle volumen porfis)</p>
+  <div class="cover-inner">
+    <h1>¡Felicidades <span id="her2"></span>!</h1>
+    <p class="win">Luché por conseguirte un premio y acabas de ganar un golden ticket</p>
+
+    <div class="ticket" aria-hidden="true">
+      <span class="shine"></span>
+      <div class="t-main">
+        <b class="t-title">GOLDEN TICKET</b>
+        <span class="t-for">Para: <span id="her3"></span></span>
+        <span class="t-small">(100% mejor que las flores jaja)</span>
+      </div>
+      <div class="t-stub"><span>★</span></div>
+    </div>
+
+    <button class="yes" id="open" type="button">Abrir</button>
+    <p class="hint">(ponle volumen porfis)</p>
+  </div>
 </div>
 
 <div id="yt" aria-hidden="true"></div>
@@ -268,6 +319,7 @@
   const state = { plan: null, when: null };
   $("her").textContent = HER_NAME;
   $("her2").textContent = HER_NAME;
+  $("her3").textContent = HER_NAME;
 
   PLANS.forEach(p => {
     const w = document.createElement("div"); w.className = "opt";
